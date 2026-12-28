@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dab timer</title>
+<meta name="claude:search" content="A two-stage dab timer for heating a banger or nail and letting it cool. Pick from over 30 nail and banger types, or take a photo and let Claude suggest the type, choose a torch by type or search over 120 models in brand sections sorted low to high by price, adjust the heat-up and cool-down seconds, and start; a futuristic ring of light maps the session, burning down through heat-up in red and cool-down in cyan, then the screen turns bright mint, with beeps at each change. Large wireframe 3D holograms of the chosen nail and torch, shaped and colored to match, hover and spin in the middle, and the torch fires at the nail while heating. Dragging a hologram turns it in place. Also a torch timer, banger timer or cool-down timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#130e20">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dab timer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#130e20;--ink:#f1ecff;--ac:#c5b2ff;--on:#1a1030;--soft:#c5b2ff1f;--hot:#ff6242;--cold:#4fd8ff;--cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+[data-s=heat]{--bg:#2b090b;--ink:#fff0ec;--ac:#ff7a5c;--on:#2b090b;--soft:#ff7a5c26}
+[data-s=cool]{--bg:#03212d;--ink:#e9faff;--ac:#4fd8ff;--on:#03212d;--soft:#4fd8ff22}
+[data-s=ready]{--bg:#7dffc4;--ink:#03261a;--ac:#03261a;--on:#7dffc4;--soft:#03261a1c;--hot:#03261a;--cold:#03261a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Oxanium,system-ui,sans-serif;overflow-x:clip;transition:background .4s}
+button{font:600 16px/1.2 Oxanium,system-ui,sans-serif;color:inherit;background:var(--soft);border:0;clip-path:var(--cut);min-height:48px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+.go{background:var(--ac);color:var(--on);font-weight:800;font-size:20px;min-height:60px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="idle">
+<style>
+#level{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ac) 34%,transparent),transparent 62%);opacity:.5}
+[data-s=ready] #level{background:radial-gradient(circle at 50% 42%,#e2fff3,transparent 60%);opacity:1!important}
+main{min-height:100%;max-width:560px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+header{display:flex;gap:8px;align-items:center}h1{margin-right:auto!important}
+h1{font-size:20px;margin:0}
+#sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sets small{display:block;font-size:13px;font-weight:400}
+#sets svg{flex:none}
+#sets button{text-align:left;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88%;border-top:2px solid #c5b2ff;background:#1c1530;color:#f1ecff;--soft:#c5b2ff1c;--ac:#c5b2ff;--on:#1a1030;--ink:#f1ecff}
+dialog::backdrop{background:#080510c4}
+dialog>div{padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:22px;margin:0}h3{font-size:16px;margin:10px 0 0}
+.list button{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-content:center;padding-block:6px;gap:2px 12px;width:100%;text-align:left;margin-top:8px}
+.list img{grid-row:1/3;align-self:center}[aria-pressed=true]>img{background:#1c1530}
+.list button>span{font-weight:400;font-size:14px;grid-column:2/-1;line-height:1.35}
+.list [aria-pressed=true]{background:var(--ac);color:var(--on)}
+#tq{width:100%;min-height:48px;padding:10px 14px;font:600 16px Oxanium,system-ui,sans-serif;color:inherit;background:#0d0918;border:1px solid #c5b2ff80;border-radius:0}
+#tq:focus-visible,summary:focus-visible{outline:3px solid #c5b2ff}
+summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;background:#c5b2ff1c;font-weight:800;font-size:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.list summary span{margin-left:auto;text-align:right;font-weight:400;font-size:14px}
+summary::after{content:"+";font-size:22px;width:16px;text-align:center}
+[open]>summary::after{content:"−"}
+details{margin-top:8px}details[open]{border:1px solid #c5b2ff40;padding-bottom:10px}
+details>button,details>h4{margin-inline:10px}.list details>button{width:calc(100% - 20px)}
+h4{margin:14px 0 0;font-size:15px;color:#c5b2ff}
+#shot{width:100%;height:220px;object-fit:contain;background:#0d0918}
+#msg{white-space:pre-line}
+</style>
+<div id="level"></div>
+<main>
+<header><h1>Dab timer</h1><button id="cam" hidden>Photo ID</button><button id="snd" aria-pressed="true">Sound on</button></header>
+<div id="sets"><button id="pick" aria-haspopup="dialog"><span id="cur"></span><svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="tpick" aria-haspopup="dialog"><span id="tcur"></span><svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<input id="file" type="file" accept="image/*" hidden aria-label="Photo of your nail">
+<dialog id="types" aria-labelledby="th"><div><div class="top"><h2 id="th">Choose your nail</h2><button id="tx">Close</button></div><div id="list" class="list"></div></div></dialog>
+<dialog id="torches" aria-labelledby="bh"><div><div class="top"><h2 id="bh" tabindex="-1" style="outline:0">Choose your torch</h2><button id="bx">Close</button></div><label for="tq" style="font-size:14px">Search brand or model</label><input id="tq" type="search" autocomplete="off" placeholder="Try Blazer or Diablo"><p style="text-align:left">Low is under $25, Mid is $25 to $45, High is over $45, based on shop listings checked in December 2026, some of them older. Heat-up changes are estimates from flame size and fuel, not tests of each model.</p><div id="tlist" class="list"></div></div></dialog>
+<dialog id="ai" aria-labelledby="ah"><div><div class="top"><h2 id="ah">Your nail</h2><button id="ax">Close</button></div><img id="shot" alt="Your photo"><div id="msg" role="status"></div><button class="go" id="use" hidden>Use this nail</button><div class="row"><button id="retry">Another photo</button><button id="hand">Pick from list</button></div></div></dialog>
+<style>
+#stage{flex:1 1 0;min-height:296px;max-height:500px;container-type:size;display:grid;place-items:center}
+#core{position:relative;width:min(100cqw,100cqh);aspect-ratio:1}
+#pic{width:100%;height:100%;display:block;overflow:visible}
+#ticks line{stroke:var(--hot);stroke-width:5;opacity:.26}
+#ticks .c{stroke:var(--cold)}
+#ticks .on{opacity:1;stroke-width:7}
+#orbit{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-dasharray:70 24 6 24;opacity:.6;transform-origin:150px 150px}
+[data-s=heat] #orbit,[data-s=cool] #orbit{animation:o 14s linear infinite}
+.paused #orbit{animation-play-state:paused}
+@keyframes o{to{transform:rotate(360deg)}}
+#grab{position:absolute;inset:4% 0 40%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#grab.on{cursor:grabbing}#grab:focus-visible{outline:2px solid var(--ac)}
+#holo{position:absolute;left:-10%;top:-10%;width:120%;height:120%;pointer-events:none}
+#read{position:absolute;inset:auto 14% 8.5%;text-align:center}
+#say{font-size:max(15px,5.4cqmin);font-weight:600;line-height:1.2}
+#num{font-size:21cqmin;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+[data-s=idle] #num{font-size:15cqmin}[data-s=idle] #say{font-size:14px}
+#next{text-align:center;min-height:24px}
+</style>
+<div id="stage"><div id="core"><svg id="pic" viewBox="0 0 300 300" role="img" aria-label="Session progress ring"><circle id="orbit" cx="150" cy="150" r="120"/><g id="ticks"></g></svg><canvas id="holo" aria-hidden="true"></canvas><div id="grab" tabindex="0" role="group" aria-label="Holograms. Drag or use the arrow keys to turn them."></div><div id="read"><div id="say" role="status"></div>
+<div id="num" role="timer"></div></div></div></div>
+<div id="next"></div>
+<style>
+#edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#edit>div{background:var(--soft);clip-path:var(--cut);padding:10px;text-align:center}
+.step{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.step button{width:48px;padding:0;font-size:24px}
+#edit>div:first-child b{color:var(--hot)}#edit>div:last-child b{color:var(--cold)}
+.step b{font-size:22px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px}.row button{flex:1}
+section{display:grid;gap:10px}
+p{margin:0;font-size:14px;text-align:center}
+</style>
+<section id="idle">
+<div id="edit">
+<div>Heat up<div class="step"><button id="hm" aria-label="Less heat-up time">−</button><b id="hv"></b><button id="hp" aria-label="More heat-up time">+</button></div></div>
+<div>Cool down<div class="step"><button id="cm" aria-label="Less cool-down time">−</button><b id="cv"></b><button id="cp" aria-label="More cool-down time">+</button></div></div>
+</div>
+<button class="go" id="start">Start heating</button>
+<p>Rough starting points. Torches and bangers vary. <button id="reset" style="background:none;padding:0 4px;min-height:44px;font-size:14px;text-decoration:underline">Restore preset</button></p>
+</section>
+<section id="run" hidden>
+<button class="go" id="pause">Pause</button>
+<div class="row"><button id="skip">Skip ahead</button><button id="stop">Cancel</button></div>
+</section>
+<section id="done" hidden>
+<div style="text-align:center;font-weight:500">How was the temperature?</div>
+<div class="row"><button data-f="1">Too hot</button><button data-f="0">Just right</button><button data-f="-1">Too cool</button></div>
+<button class="go" id="again">Reset timer</button>
+<p>The banger is still hot enough to burn you.</p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body;
+// id, name, heat s, cool s, description, 1 = our estimate (no published time found)
+const G=[['Quartz buckets',[
+['q3','Quartz, 3 mm',30,45,'Clear flat-bottomed bucket, the usual kind'],
+['q2','Quartz, 2 mm',20,30,'Thin clear walls, heats and cools fast'],
+['q4','Quartz, 4 mm or more',50,60,'Thick clear walls or thick base'],
+['opaque','Opaque bottom',35,55,'Milky white base, clear walls'],
+['bevel','Beveled edge',30,45,'Flat bucket with a slanted rim that seals with a cap',1],
+['angled','Angled top',30,45,'Rim cut on a slant, the original style',1],
+['round','Round bottom',30,45,'Curved bowl-shaped base',1],
+['hybridb','Hybrid bottom',30,45,'Flat in the middle, curved at the edges',1],
+['facet','Diamond faceted bottom',35,50,'Cut-gem facets around the base',1],
+['grid','Grid or textured bottom',30,45,'Etched lines or dots on the floor of the bucket',1],
+['core','Core reactor',40,60,'Solid quartz puck in the middle of the base',1],
+['gavel','Gavel',35,55,'Wide, shallow bucket, often opaque',1],
+['cube','Cube',35,50,'Square bucket',1],
+['trough','Trough',30,45,'Long, shallow bucket',1],
+['insert','Bucket with insert left in',45,120,'Loose cup sitting inside the bucket',1]]],
+['Specialty quartz',[
+['crystal','Color-changing crystals',35,55,'Double wall filled with crystal sand that shifts color with heat. Some use cadmium, so stop using it if it cracks',1],
+['thermal','Thermal banger',35,55,'Double wall, a cup inside a cup',1],
+['slurper','Terp slurper',40,45,'Slotted tube above a lower dish',1],
+['bslurp','Blender slurper',40,45,'Angled slits above a lower dish',1],
+['tower','Control tower',40,50,'Tall chamber with a quartz pillar inside',1],
+['knot','Diamond knot',30,45,'Stacked grooved quartz knots inside the bucket',1],
+['loop','Diamond knot loop',40,50,'Bucket with a recycling tube looping out the side',1],
+['blender','Terp blender',40,45,'Bucket with angled slits, no lower dish',1],
+['spinner','Auto spinner',30,45,'Bucket with small air inlets that spin pearls',1],
+['hourglass','Hourglass',35,50,'Pinched waist between two chambers',1],
+['qnail','Quartz domeless nail',30,45,'Small open dish with a center hole']]],
+['Glass and other materials',[
+['boro','Borosilicate glass nail',15,45,'Ordinary glass nail, often used with a dome. Can crack under a torch, so quartz is safer',1],
+['ti','Titanium',20,40,'Grey metal. Published heat times run from 10 to 90 s'],
+['hybrid','Titanium and quartz hybrid',30,45,'Metal body with a quartz dish',1],
+['ceramic','Ceramic',45,60,'Solid white, matte. Can crack if heated unevenly'],
+['sic','Silicon carbide',45,75,'Dark grey to black, glossy',1],
+['gem','Sapphire or ruby',40,60,'Clear or red crystal cup',1]]],
+['Method',[['cold','Cold start',10,0,'Load a cold banger, then heat until it bubbles']]]];
+const P=Object.fromEntries(G.flatMap(g=>g[1]).map(p=>[p[0],p]));
+// torch types: id, name, heat-up multiplier (our estimate), description
+const TT=[['med','Medium butane',1,'Standard single flame, what the preset times assume'],
+['large','Large butane',.85,'Big tabletop flame, heats faster'],
+['mini','Mini or pen butane',1.5,'Short flame, hold it close and be patient'],
+['minix','Pocket multi-flame',1.2,'Small cigar-style torch with 2 to 4 short jets'],
+['multi','Dual or triple flame',.8,'Several jets, covers more of the banger'],
+['propane','Propane',.7,'Hardware-store torch. Hot and easy to overshoot, use with good airflow'],
+['map','MAP gas',.6,'Hottest option. Can damage quartz, so butane is the safer pick']];
+// brand: [model, torch type, low price, high price] in US dollars as listed by shops in December 2026; no price = none found
+const TB={
+Blazer:[['Big Buddy','med',40,50],['Firefox','mini',40],['Stingray GB4001','mini',42],['PB207 Pocket','mini',39,50],['GB2001 Micro Bench','mini',52,66],['ES1000 Angled Head','mini',49,63],['Big Shot GT8000','large',54,90]],
+Newport:[['Zero Mini 5.5 in','mini',18,40],['Zero','med',20,45],['Zero Jumbo','large',30,50],['Triple Flame','multi',35],['Double Flame','multi'],['Triple Flame Chef','multi'],['B.I.G Triple Flame','minix']],
+'Special Blue':[['Inferno Pro','med',16],['Diablo','multi',16,32],['Inferno','med',28,40],['Monster Pro','multi',20,50],['Monster Pro 2','multi',24,40],['Mini Metal','mini'],['Broiler','mini'],['Toro','med'],['Heavy Metal','med'],['Monster','large']],
+Maven:[['Alpha Mini','mini',8],['Hurricane','med',30,35],['Space','med',30,35],['Volt','med',23,41],['Model 7','med',35],['Pillar Table','med',36],['Pro','med',36],['Turbo','med',40],['Apex','med',40],['Prism','med',40],['Model T','med',40],['Model K','med',35,50],['Model K2','med',45],['Ultra','large',60,67],['Tune','mini'],['Firehorn','mini'],['Viper','med'],['Xuper One','med'],['Cannon','med']],
+'Scorch Torch':[['Classic Flint','mini',13],['Mandala','med',15],['Ergo Mini','mini',16],['3.5 in Triple Flame','minix',17],['Table Turbo 61732','med',19],['Triple Flame 61593','minix',19],['Heavy Duty Table Top','med',20],['61560 Single Flame','med',20,25],['61586 Double Flame','minix',23,24],['Table Torch 61668','med',23],['Platinum Pencil','mini',24],['61580 Single Flame','med',25],['X-Series','med',25],['61600 Single Flame','med',25,27],['51317 Single Flame 7 in','med',29],['61795 Single Jet','med',29,31],['CNC Machined 6.75 in','med',35]],
+'Whip-It!':[['Ion Lite','med',15,35],['Ion','med',19,32],['Flex','med',20,64],['Stealth','med']],
+Eagle:[['Mini Angle','mini',4,13],['45 Degree Angle','mini',4],['Torch Gun 4 in','mini',5],['Pen Torch 7 in','mini',5,9],['X-Pen 8 in','mini'],['Kick Stand 7 in','med'],['Angle Double Flame','minix'],['Double Flame Gun','minix'],['Luxury Quad','minix']],
+Vector:[['Ultra','mini',25],['Optimus','mini',25],['Maxforce Triple','minix',25],['Magnum','mini',30],['Quadtank','minix',30],['Legend Double','minix',35],['Maxtech','mini',40],['Combat','med',40],['Clash','med',40],['II-Vectorch Double','multi',40,50],['Spade','mini',50],['Switch Double','minix',60],['Thor','med',75],['Quadpump','multi',184,200],['Mini Nitro','mini'],['Nitro','med'],['Torpedo Quad','minix']],
+Bernzomatic:[['WT2301 (propane)','propane',22],['TS4000 (MAP-Pro)','map',47],['TS8000 (MAP-Pro)','map',57,59],['ST2200T Micro Flame','mini'],['UL2317 Pencil Flame (propane)','propane'],['TS3500 (propane)','propane'],['FlameCommander (propane)','propane']],
+Thicket:[['Spaceout Ray Gun','med',18,45],['Spaceout Lightyear','med',25,50],['Spaceout Starlight','med',38,45],['Spaceout Flashback','med',40]],
+'Techno Torch':[['Bear','mini',17],['3 in Spray Can','mini',18],['5 in Spray Can','mini',20],['6 in Classic','med',17,25],['7.5 in Spray Can','med',30,35],['Dual Flame','minix']],
+Zico:[['Squeeze Me','med',18],['Multi-Jet Windproof','minix',22],['Pen Gun MT36','mini',20,33],['Single Flame Steel','med',33],['Table Torch','med',30,37]],
+Zoocura:[['Dual Flame','multi',19,40]],
+'Wulf Mods':[['Clash','med',27,32],['Speed','med',27,32]],
+Iwatani:[['PRO 2','large',34,45],['PRO MAX','large',35,45]],
+Dremel:[['VersaTip 2000','mini'],['Versa Flame 2200','med']],
+'Master Appliance':[['Microtorch MT-51','med',32,49]],
+Ronson:[['MDX','med',18,30]],
+'Other makers':[['Vertigo Cyclone','mini'],['Errlybird Torch Art','med'],['Groove Spark','med']]};
+const mid=t=>t[2]?(t[2]+(t[3]||t[2]))/2:1e9,LV=['Low','Mid','High','Price not found'],lvl=t=>{const m=mid(t);return m<25?0:m<=45?1:m<1e9?2:3};
+const TY=Object.fromEntries(TT.map(t=>[t[0],t]));
+const KEY='dab-timer',torch=()=>TY[mem.torch]?mem.torch:'med';
+// times are kept per nail and torch type; the medium torch uses the plain nail id
+const key=id=>torch()==='med'?id:id+'|'+torch();
+const def=id=>{const h=P[id][2]*TY[torch()][2],u=id==='cold'?1:5;return [Math.max(5,Math.round(h/u)*u),P[id][3]]};
+let mem={id:'q3',t:{},snd:true};
+try{const m=JSON.parse(localStorage.getItem(KEY));
+  if(m&&Array.isArray(m.t)){const o=['q3','q2','q4','ti','ceramic','cold'];mem.id=o[m.i]||'q3';m.t.forEach((v,i)=>{if(o[i])mem.t[o[i]]=v});mem.snd=m.snd}
+  else if(m&&P[m.id]&&m.t){mem=m;mem.brand=({'Newport 5.5 in mini':'Newport Zero Mini 5.5 in','Blazer Stingray':'Blazer Stingray GB4001','Eagle pen torch':'Eagle Pen Torch 7 in','Errlybird':'Errlybird Torch Art','Dremel Versa Flame':'Dremel Versa Flame 2200','Thicket Lightyear':'Thicket Spaceout Lightyear','Bernzomatic TS8000':'Bernzomatic TS8000 (MAP-Pro)','Bernzomatic basic propane':'Bernzomatic WT2301 (propane)','Zoocura':'Zoocura Dual Flame','Techno Torch':'Techno Torch 6 in Classic','Scorch Torch':'Scorch Torch Heavy Duty Table Top'})[mem.brand]||mem.brand}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+// s: stage, end: timestamp when it finishes, left: ms remaining if paused
+let S={s:'idle',end:0,left:null,h:0,c:0,note:''},last=-1,ac,lock;
+const T=()=>mem.t[key(mem.id)]||(mem.t[key(mem.id)]=def(mem.id));
+const fmt=s=>s<60?String(s):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+function beep(f,at=0,len=.15){
+  if(!mem.snd||!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type='triangle';o.frequency.value=f;o.connect(g).connect(ac.destination);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.start(t);o.stop(t+len+.02);
+}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
+
+function go(s,end){
+  S.s=s;S.end=end;S.left=null;last=-1;
+  if(s==='cool'){beep(520,0,.3);beep(390,.3,.4);buzz([300,100,300])}
+  if(s==='ready'){[0,.25,.5,1.2,1.45,1.7].forEach((t,i)=>beep(i%3===2?1040:780,t,.22));buzz([200,100,200,100,500]);awake(false)}
+  draw();
+}
+function idle(note=''){S.s='idle';S.left=null;S.note=note;awake(false);draw()}
+function tick(){
+  if(S.s==='idle'||S.left!==null)return;
+  const now=Date.now();
+  if(S.s==='heat'&&now>=S.end)S.c?go('cool',S.end+S.c*1e3):go('ready',S.end);
+  if(S.s==='cool'&&now>=S.end)go('ready',S.end);
+  paint();
+}
+const N=72;let ring='',heatGlow=0;
+$('ticks').innerHTML=Array.from({length:N},(_,i)=>`<line x1="150" y1="6" x2="150" y2="22" transform="rotate(${i*360/N+2.5} 150 150)"/>`).join('');
+function paint(){
+  const s=S.s;let n,p=0,g=0;
+  if(s==='idle')n=T()[0]+T()[1];
+  else if(s==='ready'){n=Math.max(0,Math.floor((Date.now()-S.end)/1e3));g=.12}
+  else{
+    const ms=S.left??Math.max(0,S.end-Date.now()),tot=(s==='heat'?S.h:S.c)*1e3;
+    n=Math.ceil(ms/1e3);p=1-ms/tot;g=s==='heat'?p:1-.88*p;
+    if(s==='cool')p=1-p;
+    if(n!==last&&S.left===null&&n>0&&n<=3)beep(660,0,.08);
+    last=n;
+  }
+  $('num').textContent=(s==='ready'?'+':'')+fmt(n);
+  // the ring is the whole session: hot ticks for heat-up, cold ticks for cool-down
+  const idle=s==='idle',[ih,ic]=idle?T():[S.h,S.c],all=ih+ic,el=idle?0:s==='ready'?all:s==='heat'?p*ih:ih+(1-p)*ic;
+  const split=Math.round(N*ih/all),lit=Math.round(N*el/all),k=split+'/'+lit;
+  if(k!==ring){ring=k;[...$('ticks').children].forEach((t,i)=>t.setAttribute('class',(i>=split?'c ':'')+(i<lit?'on':'')))}
+  $('level').style.opacity=.45+.55*g;
+  heatGlow=g;
+}
+function draw(){
+  const s=S.s,[h,c]=T(),paused=S.left!==null;
+  B.dataset.s=s;B.classList.toggle('paused',paused);
+  $('cur').innerHTML='<small>Nail</small>'+P[mem.id][1];$('tcur').innerHTML='<small>Torch</small>'+(mem.brand||TY[torch()][1]);
+  $('sets').hidden=s!=='idle';
+  $('idle').hidden=s!=='idle';$('run').hidden=s!=='heat'&&s!=='cool';$('done').hidden=s!=='ready';
+  $('hv').textContent=h+' s';$('cv').textContent=c?c+' s':'None';
+  $('snd').textContent=mem.snd?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',mem.snd);
+  $('pause').textContent=paused?'Resume':'Pause';
+  $('say').textContent=paused?'Paused':{idle:'Total seconds',heat:'Heat it up',cool:'Torch off, cooling',ready:'Ready'}[s];
+  if(s==='idle'&&h+c>=60)$('say').textContent='Total time';
+  $('next').textContent=s==='idle'?(S.note||(!c?'Load it first. Stop heating when it bubbles':mem.id==='boro'?'Ordinary glass can crack under a torch':torch()==='map'||torch()==='propane'?'Hot torch: watch closely, stop if it glows':P[mem.id][5]||torch()!=='med'?'Estimated times, adjust to suit':mem.turned?'':'Drag the nail or torch to turn it')):s==='heat'?(S.c?`Stop early if it glows. Then cool ${S.c} s`:'Stop as soon as it bubbles'):s==='cool'?'Next: ready':S.c?'Seconds since ready':'Torch off. Seconds since ready';
+  paint();
+}
+function bump(k,d){
+  const t=T();t[k]=Math.min(180,Math.max(k?0:5,t[k]+d));S.note='';save();draw();
+}
+const choose=id=>{mem.id=id;S.note='';save();draw()};
+function openList(){
+  $('list').innerHTML=G.map(([g,a])=>`<h3>${g}</h3>`+a.map(p=>{const t=mem.t[key(p[0])]||def(p[0]);return `<button data-id="${p[0]}" aria-pressed="${p[0]===mem.id}">${nailPic(p[0])}${p[1]}<b>${t[0]} / ${t[1]} s</b><span>${p[4]}${p[5]?' (estimated times)':''}</span></button>`}).join('')).join('');
+  $('types').showModal();$('types').scrollTop=0;
+}
+$('pick').onclick=openList;$('tx').onclick=()=>$('types').close();
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){choose(b.dataset.id);$('types').close()}};
+
+const pct=m=>m===1?'Preset time':(m>1?'+':'−')+Math.round(Math.abs(m-1)*100)+'% time';
+const money=t=>t[2]?(t[3]?`$${t[2]} to $${t[3]}`:`About $${t[2]}`)+', ':'';
+const row=(ty,b,name,sub)=>`<button data-ty="${ty}" data-b="${b}" aria-pressed="${b?mem.brand===b:!mem.brand&&torch()===ty}">${torchPic(ty,b)}${name}<b>${pct(TY[ty][2])}</b><span>${sub}</span></button>`;
+function listTorches(){
+  const q=$('tq').value.toLowerCase().split(/\s+/).filter(Boolean),hit=x=>q.every(w=>x.toLowerCase().includes(w));
+  let out=q.length?'':'<h3>By type, for any brand</h3>'+TT.map(t=>row(t[0],'',t[1],t[3])).join('')+'<h3>By brand, low to high price</h3>',n=0;
+  for(const [b,a] of Object.entries(TB)){
+    const full=t=>b==='Other makers'?t[0]:b+' '+t[0];
+    const m=a.filter(t=>hit(full(t)+' '+TY[t[1]][1]+' '+LV[lvl(t)])).sort((x,y)=>mid(x)-mid(y));if(!m.length)continue;n+=m.length;
+    const pr=m.flatMap(t=>t.slice(2)),open=q.length||m.some(t=>full(t)===mem.brand);
+    out+=`<details${open?' open':''}><summary>${b}<span>${m.length} ${m.length>1?'torches':'torch'}${pr.length?`, $${Math.min(...pr)} to $${Math.max(...pr)}`:''}</span></summary>`+LV.map((l,i)=>{const g=m.filter(t=>lvl(t)===i);return g.length?`<h4>${l}</h4>`+g.map(t=>row(t[1],full(t),t[0],money(t)+TY[t[1]][1].toLowerCase())).join(''):''}).join('')+'</details>';
+  }
+  $('tlist').innerHTML=q.length&&!n?'<p style="text-align:left">No match. Clear the search and pick the closest type.</p>':out;
+}
+$('tq').oninput=listTorches;
+$('tpick').onclick=()=>{$('tq').value='';listTorches();$('torches').showModal();$('torches').scrollTop=0;$('torches').querySelector('h2').focus()};
+$('bx').onclick=()=>$('torches').close();
+$('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;mem.torch=b.dataset.ty;mem.brand=b.dataset.b;S.note='';save();draw();$('torches').close()};
+
+// Photo identification: the photo goes to Claude only when the person picks one
+let sample,guess,ctl;
+(async()=>{try{const x=await window.claude?.use?.('sample');if(x&&(await x.limits()).images){sample=x;$('cam').hidden=false}}catch{}})();
+const ask=()=>{$('file').value='';$('file').click()};
+$('cam').onclick=ask;$('retry').onclick=ask;
+$('ax').onclick=()=>$('ai').close();$('ai').onclose=()=>ctl?.abort();
+$('hand').onclick=()=>{$('ai').close();openList()};
+$('use').onclick=()=>{choose(guess);$('ai').close()};
+async function shrink(f){
+  const u=URL.createObjectURL(f),im=new Image();im.src=u;
+  try{await im.decode()}finally{URL.revokeObjectURL(u)}
+  const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  $('shot').src=c.toDataURL('image/jpeg',.85);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+}
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;
+  ctl?.abort();const my=ctl=new AbortController();
+  $('use').hidden=true;$('shot').removeAttribute('src');$('msg').textContent='Looking at your nail…';
+  if(!$('ai').open)$('ai').showModal();
+  let img;
+  try{img=await shrink(f)}catch{$('msg').textContent='That picture could not be opened. Try another photo.';return}
+  const kinds=Object.values(P).filter(p=>p[0]!=='cold').map(p=>`${p[0]}: ${p[1]} - ${p[4]}`).join('\n');
+  try{
+    const a=await sample.json(`Identify the dab nail or banger in this photo so a heating timer can use the right preset. Choose one id from this list, or "unknown" if no nail is visible or none fits:
+${kinds}
+
+Judge by shape first, then material. Wall thickness is hard to see: use q2 or q4 only with clear visual evidence, otherwise q3. Clear quartz and borosilicate look alike: choose boro only if the shape is clearly an old-style glass nail. Be honest about doubt.
+Reply with JSON only: {"id":"...","sure":"high"|"medium"|"low","why":"one short plain sentence on what you see","check":"one short sentence on what the person should check by hand, or empty"}`,{images:[img],signal:my.signal,modelTier:'default',cache:false});
+    if(my.signal.aborted)return;
+    const p=a&&Object.hasOwn(P,a.id)&&a.id!=='cold'?P[a.id]:null,str=v=>typeof v==='string'?v.slice(0,240):'';
+    if(p){guess=p[0];$('use').hidden=false;
+      $('msg').textContent=`${{high:'This looks like',medium:'Probably',low:'Best guess'}[a.sure]||'Best guess'}: ${p[1]}\n${[str(a.why),str(a.check)].filter(Boolean).join(' ')}`}
+    else $('msg').textContent='Could not match this to a nail. '+(str(a?.why)||'Try a side view in good light.');
+  }catch(e){
+    if(my.signal.aborted)return;
+    $('msg').textContent=e?.code==='rate_limited'?'Too many requests right now. Wait a bit, or pick from the list.':e?.code==='not_granted'?'Photo ID needs your permission to ask Claude. You can still pick from the list.':'Photo ID did not work this time. Try again, or pick from the list.';
+  }
+};
+const inc=k=>mem.id==='cold'&&!k?1:5;
+$('hm').onclick=()=>bump(0,-inc(0));$('hp').onclick=()=>bump(0,inc(0));
+$('cm').onclick=()=>bump(1,-5);$('cp').onclick=()=>bump(1,5);
+$('reset').onclick=()=>{mem.t[key(mem.id)]=def(mem.id);S.note='Preset restored';save();draw()};
+$('snd').onclick=()=>{mem.snd=!mem.snd;save();audio();beep(780);draw()};
+$('start').onclick=()=>{audio();beep(780,0,.12);[S.h,S.c]=T();S.note='';awake(true);go('heat',Date.now()+S.h*1e3)};
+$('pause').onclick=()=>{audio();if(S.left===null)S.left=Math.max(0,S.end-Date.now());else{S.end=Date.now()+S.left;S.left=null}draw()};
+$('skip').onclick=()=>{audio();const n=Date.now();S.s==='heat'&&S.c?go('cool',n+S.c*1e3):go('ready',n)};
+$('stop').onclick=()=>idle();
+$('again').onclick=()=>idle();
+$('done').addEventListener('click',e=>{
+  const f=e.target.dataset.f;if(f===undefined)return;
+  const t=T(),d=+f;
+  if(!d)return idle('Saved these times');
+  if(t[1]){t[1]=Math.min(180,Math.max(5,t[1]+5*d));save();idle(`Next cool-down set to ${t[1]} s`)}
+  else{t[0]=Math.min(180,Math.max(5,t[0]-2*d));save();idle(`Next heat-up set to ${t[0]} s`)}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.s==='heat'||S.s==='cool')awake(true);tick()}});
+
+// ---- Holograms: line models spun in 3D on a canvas. Units: 1 = about a bucket radius, y points up.
+// A model is a list of lines; a line may carry c (colour) and f (fill strength for closed rings).
+const TAU=Math.PI*2,METAL='#dfe6f2';
+const ringAt=(rad,y,n=28,cx=0,f=.05)=>{const l=Array.from({length:n+1},(_,i)=>[cx+rad*Math.cos(i/n*TAU),y,rad*Math.sin(i/n*TAU)]);l.f=f;return l};
+const tint=(c,ls,f)=>{ls.forEach(l=>{l.c=l.c||c;if(f&&l.f&&!l.skin)l.f=f});return ls};
+// spin a side profile [[radius,y],...] round the axis: rings plus uprights
+// see-through coloured skin between the uprights
+const skin=(a,b)=>{const l=[...a,...[...b].reverse()];l.f=.1;l.skin=1;return l};
+const lathe=(pr,m=10,cx=0)=>{
+  const u=Array.from({length:m},(_,i)=>pr.map(p=>[cx+p[0]*Math.cos(i/m*TAU),p[1],p[0]*Math.sin(i/m*TAU)]));
+  return [...u.map((l,i)=>skin(l,u[(i+1)%m])),...pr.filter(p=>p[0]>.02).map(p=>ringAt(p[0],p[1],28,cx)),...u];
+};
+// a pipe following a path in the x-y plane; rad may be a list
+function pipe(path,rad,m=6,z=0){
+  const c=path.map((p,i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,q=Array.isArray(rad)?rad[i]:rad;
+    const o=Array.from({length:13},(_,k)=>{const t=k/12*TAU;return [p[0]+nx*q*Math.cos(t),p[1]+ny*q*Math.cos(t),z+q*Math.sin(t)]});o.f=.06;return o});
+  const u=Array.from({length:m},(_,k)=>c.map(o=>o[Math.round(k*12/m)]));
+  return [...(m>2?u.map((l,k)=>skin(l,u[(k+1)%m])):[]),...c,...u];
+}
+const box=(x0,x1,ys,z)=>{const c=[[x0,-z],[x1,-z],[x1,z],[x0,z],[x0,-z]];return [...ys.map(y=>{const l=c.map(p=>[p[0],y,p[1]]);l.f=.08;return l}),...c.slice(0,4).map(p=>[[p[0],ys[0],p[1]],[p[0],ys[ys.length-1],p[1]]])]};
+// the neck leaves the bucket sideways, then bends down to the joint that sits in the rig
+const arm=(x,y)=>tint('#b08cff',pipe([[x,y],[x+.42,y],[x+.68,y-.1],[x+.8,y-.36],[x+.8,y-.56],[x+.8,y-.58],[x+.8,y-1.05]],[.17,.17,.17,.17,.17,.27,.2]));
+const cup=(R,h,w,b)=>lathe([[0,0],[R,0],[R,h],[R-w,h],[R-w,b],[0,b]]);
+const slits=(R,y0,y1,n,tw)=>Array.from({length:n},(_,i)=>[0,.12].map(o=>Array.from({length:6},(_,k)=>{const t=i/n*TAU+o+tw*k/5;return [R*Math.cos(t),y0+(y1-y0)*k/5,R*Math.sin(t)]}))).flat();
+const Q='#74dcff',MILK='#ffffff',HI='#ff9be6';
+const quartz=(...l)=>tint(Q,l.flat());
+const NAIL={
+  q3:()=>quartz(cup(.75,1.35,.12,.15),arm(.75,.9)),
+  q2:()=>quartz(cup(.75,1.35,.04,.05),arm(.75,.9)),
+  q4:()=>[...quartz(cup(.84,1.35,.26,.4),arm(.84,.92)),...tint(MILK,[.1,.2,.3].map(y=>ringAt(.82,y)))],
+  opaque:()=>[...quartz(cup(.75,1.35,.1,.3),arm(.75,.9)),...tint(MILK,[.02,.1,.18,.26].flatMap(y=>[.2,.42,.62,.74].map(q=>ringAt(q,y))),.16)],
+  round:()=>quartz(lathe([[0,0],[.35,.05],[.62,.22],[.75,.5],[.75,1.35],[.65,1.35],[.65,.52],[.5,.27],[0,.12]]),arm(.75,.92)),
+  core:()=>[...quartz(cup(.75,1.35,.1,.12),arm(.75,.9)),...tint(MILK,lathe([[.36,.12],[.36,.3],[.36,.48],[0,.48]],10),.2)],
+  gavel:()=>[...quartz(cup(1.08,.72,.14,.2),arm(1.08,.54)),...tint(MILK,[.03,.12].flatMap(y=>[.4,.75,1.05].map(q=>ringAt(q,y))),.12)],
+  insert:()=>[...quartz(cup(.82,1.35,.08,.1),arm(.82,.9)),...tint(HI,lathe([[0,.18],[.55,.18],[.55,1.05],[.47,1.05],[.47,.26],[0,.26]],8),.12)],
+  thermal:()=>[...quartz(cup(.9,1.4,.07,.08),arm(.9,.92)),...tint(HI,lathe([[0,.32],[.56,.32],[.56,1.4],[.47,1.4],[.47,.4],[0,.4]],8),.1)],
+  slurper:()=>[...quartz(lathe([[.34,-.1],[.34,.55],[.62,.7],[.62,1.45]]),slits(.34,-.08,.3,6,0),arm(.62,1.05)),...tint(HI,lathe([[0,-.3],[.78,-.3],[.78,.08],[.66,.08],[.66,-.2]]),.1),...tint('#ff8ad8',[ringAt(.13,1.0),...lathe([[0,.85],[.16,.98],[.16,1.06],[0,1.18]],5)])],
+  blender:()=>[...quartz(lathe([[0,-.1],[.62,-.1],[.62,.3],[.36,.42],[.62,.6],[.62,1.45]]),arm(.62,1.05)),...tint(HI,slits(.63,-.05,.28,10,.6))],
+  spinner:()=>[...quartz(cup(.75,1.35,.1,.15),arm(.75,.9)),...tint(HI,slits(.77,.18,.45,3,.9)),...tint('#ff8ad8',[0,2.1,4.2].flatMap(t=>[-.09,0,.09].map(y=>{const l=ringAt(y?.07:.12,.28+y,10).map(p=>[p[0]+.4*Math.cos(t),p[1],p[2]+.4*Math.sin(t)]);l.f=.3;return l})))],
+  hourglass:()=>quartz(lathe([[0,-.1],[.76,-.1],[.76,.28],[.22,.62],[.76,.97],[.76,1.45]],14),arm(.76,1.2)),
+  qnail:()=>quartz(lathe([[.16,.55],[.8,.55],[.8,.85],[.68,.85],[.68,.65],[.16,.65],[.16,1]]),lathe([[.2,.55],[.2,.1],[.36,.1],[.36,-.6]],8)),
+  ti:()=>tint('#9db8ea',[...lathe([[.18,.5],[.84,.5],[.84,.62],[.84,.86],[.7,.86],[.7,.62],[.18,.62],[.18,1.05]],16),...[.4,.3,.2,.1,0,-.1].map(y=>ringAt(.24,y)),...lathe([[.44,-.15],[.44,-.3],[.34,-.3],[.34,-.75]],8)],.14),
+  ceramic:()=>tint('#ffdca0',lathe([[.14,.45],[.6,.45],[.82,.6],[.82,.9],[.66,.95],[.6,.66],[.14,.66],[.14,.95],[0,1]],12).concat(lathe([[.26,.45],[.26,-.05],[.42,-.1],[.42,-.65]],10)),.22),
+  boro:()=>[...tint('#4dffc0',lathe([[.4,-.55],[.4,-.1],[.74,.3],[.74,.85],[.36,1.35],[.3,1.55]],10)),...tint(Q,lathe([[0,.5],[.44,.5],[.5,.62]],8).concat(lathe([[.1,.5],[.1,-.5]],5)),.15)],
+  hybrid:()=>[...tint('#9db8ea',lathe([[.92,.22],[.92,.5],[.72,.5],[.72,.22]],16).concat(lathe([[.32,0],[.32,-.65]],8),[-.1,-.25,-.4].map(y=>ringAt(.36,y))),.14),...tint(Q,cup(.7,.95,.08,.1))],
+  sic:()=>tint('#7a86d8',[...cup(.9,.95,.2,.22),...[.15,.3,.45,.6].map(q=>ringAt(q,.22)),ringAt(.9,.5),ringAt(.9,.75)],.26),
+  gem:()=>[...tint('#ff4d7e',lathe([[0,0],[.5,0],[.88,.35],[.88,1],[.74,1],[.74,.42],[.42,.14],[0,.14]],8),.16)]
+};
+NAIL.cold=NAIL.q3;
+// bend a model with fn while keeping colour and fill
+const warp=(ls,fn)=>ls.map(l=>Object.assign(l.map(fn),{f:l.f,skin:l.skin,c:l.c}));
+const circle=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i,i/n*TAU));
+const lip=(ls,f)=>{ls.forEach(l=>l.f=f);return ls};
+Object.assign(NAIL,{
+  bevel:()=>[...quartz(lathe([[0,0],[.75,0],[.75,1.15],[.92,1.4],[.66,1.18],[.63,.15],[0,.15]]),arm(.75,.8)),...tint(HI,[ringAt(.92,1.4),ringAt(.66,1.18)])],
+  angled:()=>[...quartz(warp(cup(.75,1.35,.12,.15),p=>p[1]>1?[p[0],p[1]+p[0]*.42,p[2]]:p),arm(.75,.9))],
+  hybridb:()=>[...quartz(lathe([[0,0],[.45,0],[.66,.1],[.75,.34],[.75,1.35],[.65,1.35],[.65,.38],[.56,.2],[.4,.13],[0,.13]]),arm(.75,.9)),...tint(HI,[ringAt(.45,0),ringAt(.75,.34)],.1)],
+  facet:()=>{const n=10,z=(R,y,q,w)=>circle(n*2,(i,t)=>i%2?[R*Math.cos(t),y,R*Math.sin(t)]:[q*Math.cos(t),w,q*Math.sin(t)]);
+    return [...quartz(lathe([[.76,.5],[.76,1.35],[.64,1.35],[.64,.5]]),arm(.76,.9)),...tint('#ffe08a',[...lathe([[0,-.05],[.38,0],[.76,.5]],10),...lip([z(.62,.28,.78,.52),z(.62,.28,.38,0)],.14)])]},
+  grid:()=>[...quartz(cup(.75,1.35,.1,.13),arm(.75,.9)),...tint('#7dffb0',[-.45,-.27,-.09,.09,.27,.45].flatMap(k=>{const w=Math.sqrt(.4-k*k);return [[[k,.14,-w],[k,.14,w]],[[-w,.14,k],[w,.14,k]]]}))],
+  cube:()=>[...quartz(box(-.7,.7,[0,.15,1.2],.7),box(-.58,.58,[.15,.7,1.2],.58),arm(.7,.8))],
+  trough:()=>[...quartz(warp(cup(.75,.75,.1,.13),p=>[p[0]*1.45,p[1],p[2]*.72]),arm(1.08,.5))],
+  crystal:()=>{let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,bits=[];
+    for(let i=0;i<64;i++){const t=rnd()*TAU,R=.63+rnd()*.17,y=.12+rnd()*.78,e=.035+rnd()*.045,x=R*Math.cos(t),z=R*Math.sin(t);
+      bits.push(...lip([[[x-e,y,z],[x,y+e*1.5,z],[x+e,y,z],[x,y-e*1.5,z],[x-e,y,z]],[[x,y,z-e],[x,y+e*1.5,z],[x,y,z+e],[x,y-e*1.5,z],[x,y,z-e]]].map(l=>{l.c='heat'+i%3;return l}),.42))}
+    return [...quartz(cup(.92,1.4,.05,.06),arm(.92,.92)),...lathe([[0,.2],[.54,.2],[.54,1.4],[.47,1.4],[.47,.28],[0,.28]],8).map(l=>{l.c=HI;return l}),...bits]},
+  bslurp:()=>[...quartz(lathe([[.36,-.1],[.36,.55],[.62,.7],[.62,1.45]]),arm(.62,1.05)),...tint('#7dffb0',slits(.37,-.05,.42,6,1)),...tint(HI,lathe([[0,-.3],[.78,-.3],[.78,.08],[.66,.08],[.66,-.2]]),.1)],
+  tower:()=>[...quartz(lathe([[0,-.2],[.56,-.2],[.56,.3],[.56,.9],[.56,1.55],[.47,1.55],[.47,-.1]]),slits(.57,-.12,.12,6,0),arm(.56,1.1)),...tint('#ffd36b',lathe([[0,-.1],[.17,-.1],[.17,.5],[.17,1],[.1,1.08],[0,1.08]],8),.16)],
+  knot:()=>[...quartz(lathe([[0,0],[.6,0],[.86,1.3],[.76,1.3],[.52,.12],[0,.12]]),arm(.74,.9)),...tint('#ffd36b',lathe([[.1,.12],[.36,.24],[.12,.38],[.36,.52],[.12,.66],[.36,.8],[.12,.94],[.28,1.06],[0,1.14]],10),.12)],
+  loop:()=>[...quartz(cup(.72,1.35,.1,.13),arm(.72,.9)),...tint('#7dffb0',pipe([[-.7,.16],[-.95,.16],[-1.18,.3],[-1.25,.6],[-1.18,.92],[-.95,1.08],[-.7,1.08]],.11))]
+});
+// Torches point their nozzle towards -x. t = nozzle mouth, z = sideways place of each jet, s = size
+const metal=l=>tint(METAL,l);
+const jet=(h,r=1,zs=[0],from=.1)=>tint('#ffc478',zs.flatMap(z=>pipe([[from,h-.32],[from-.22,h-.08],[-.5,h],[-.52,h],[-1,h]],[.13*r,.13*r,.12*r,.2*r,.2*r],6,z)));
+const body=(c,R,h,y0=-1)=>tint(c,lathe([[0,y0],[R*1.3,y0],[R*1.3,y0+.12],[R,y0+.2],[R,(y0+h)/2],[R,h-.25],[R*.55,h],[R*.55,h+.15]],10),.09);
+const trig=(x,y)=>tint('#ff5468',[[[x,y],[x-.1,y-.12],[x-.08,y-.3],[x+.02,y-.36]].map(p=>[p[0],p[1],0]),[[x,y],[x-.22,y-.02],[x-.26,y-.36],[x+.02,y-.44]].map(p=>[p[0],p[1],0])]);
+const SH={
+  hand:c=>({l:[...body(c,.36,.5),...metal(jet(1)),...trig(-.34,.42),...metal(pipe([[.3,.35],[.5,.48]],.08))],t:[-1,1],z:[0],s:1}),
+  table:c=>({l:[...body(c,.44,.6),...tint(c,lathe([[.5,-.9],[.92,-1],[.92,-1.08],[0,-1.08]],14),.12),...metal([...jet(1.12,1.35),...pipe([[.4,.3],[.68,.42]],.13),ringAt(.45,-.3),ringAt(.45,-.1),ringAt(.45,.1)]),...trig(-.42,.5)],t:[-1,1.12],z:[0],s:1.05}),
+  mini:c=>({l:[...body(c,.3,.3,-.6),...metal(jet(.75,.8))],t:[-1,.75],z:[0],s:.95}),
+  pen:c=>({l:[...tint(c,lathe([[0,-1.25],[.13,-1.2],[.17,-1.1],[.17,-.2],[.21,-.15],[.21,.1],[.15,.2],[.15,.7]],8),.12),...metal([...pipe([[0,.7],[-.04,.92],[-.2,1.02],[-.5,1.02]],[.1,.1,.09,.09]),ringAt(.18,-.5),ringAt(.18,-.8)])],t:[-.5,1.02],z:[0],s:1}),
+  pocket:c=>({l:[...tint(c,box(-.4,.4,[-.85,-.4,.2,.4],.24)),...tint(c,box(.42,.55,[.4,.7,1.15],.24)),...metal([-.13,.13].flatMap(z=>pipe([[.1,.4],[.02,.6],[-.2,.68],[-.45,.68]],[.08,.08,.08,.1],4,z)))],t:[-.45,.68],z:[-.13,.13],s:1}),
+  multi:c=>({l:[...body(c,.42,.5),...metal(jet(1,.85,[-.24,.24])),...trig(-.4,.42)],t:[-1,1],z:[-.24,.24],s:1}),
+  triple:c=>({l:[...body(c,.42,.5),...metal(jet(1,.75,[-.32,0,.32]))],t:[-1,1],z:[-.32,0,.32],s:1}),
+  pistol:c=>({l:[...tint(c,pipe([[.5,-1],[.42,-.6],[.28,-.1],[.2,.4]],[.3,.27,.24,.24],8)),...tint(c,pipe([[.62,.55],[.6,.55],[-.25,.55],[-.3,.55]],[.1,.26,.26,.2],8)),...metal([...pipe([[-.3,.55],[-.62,.55],[-.64,.55],[-1.05,.55]],[.13,.13,.2,.2]),...pipe([[.3,.8],[.3,.92]],.12)]),...trig(0,.3)],t:[-1.05,.55],z:[0],s:1.05}),
+  raygun:c=>({l:[...tint(c,pipe([[.75,.55],[.7,.55],[.45,.55],[.1,.55],[-.1,.55]],[.05,.22,.4,.4,.2],10)),...metal([...pipe([[-.1,.55],[-.2,.55],[-.22,.55],[-.26,.55],[-.45,.55],[-.47,.55],[-.51,.55],[-.7,.55],[-.72,.55],[-.76,.55],[-1.1,.55]],[.12,.12,.36,.12,.12,.28,.12,.12,.2,.1,.06]),[[.1,.95,0],[.45,1.3,0],[.6,.88,0]],[[.1,.95,.02],[.45,1.3,.02],[.6,.88,.02]]]),...tint(c,pipe([[.42,.2],[.5,-.2],[.62,-.6]],[.16,.17,.2])),...metal(lathe([[.7,-1.05],[.7,-.97],[.12,-.9],[.08,-.5]],10)),...trig(.2,.2)],t:[-1.1,.55],z:[0],s:1.05}),
+  spray:c=>({l:[...tint(c,lathe([[0,-1.1],[.4,-1.1],[.4,-.7],[.4,-.55],[.4,-.05],[.4,.1],[.4,.35],[.28,.5]],12),.12),...metal([...lathe([[.3,.5],[.3,.58],[.17,.62],[.17,.95],[0,.95]],8),...pipe([[-.12,.8],[-.3,.8],[-.32,.8],[-.55,.8]],[.07,.07,.1,.1])])],t:[-.55,.8],z:[0],s:1.05}),
+  can:c=>({l:[...tint(c,lathe([[0,-1.1],[.52,-1.1],[.52,-.6],[.52,-.05],[.24,.12],[.24,.25]],12),.1),...metal([...box(-.2,.38,[.25,.45,.7],.2),...pipe([[-.2,.52],[-.75,.52],[-.78,.52],[-1.2,.52]],[.12,.12,.2,.22],8),...pipe([[.38,.5],[.62,.5],[.64,.5],[.72,.5]],[.05,.05,.13,.13])])],t:[-1.2,.52],z:[0],s:1}),
+  tank:c=>({l:[...tint(c,lathe([[0,-1.35],[.42,-1.35],[.42,-.9],[.42,-.3],[.42,.2],[.26,.42],[.13,.46],[.13,.66]],10),.1),...metal([...pipe([[0,.66],[0,.9],[-.12,1.1],[-.4,1.16],[-.42,1.16],[-.95,1.16]],[.08,.08,.08,.08,.16,.16]),...pipe([[.1,.76],[.34,.76]],.1)])],t:[-.95,1.16],z:[0],s:.88}),
+  trigger:c=>({l:[...tint(c,lathe([[0,-1.35],[.42,-1.35],[.42,-.9],[.42,-.3],[.42,.15],[.26,.35],[.13,.4],[.13,.55]],10),.1),...metal([...box(-.24,.36,[.52,.75,1],.18),...pipe([[-.1,1],[-.2,1.25],[-.45,1.32],[-.5,1.32],[-.52,1.32],[-1.1,1.32]],[.08,.08,.08,.08,.19,.19]),...[.6,.7,.8,.9,1].map(x=>pipe([[-x,1.32],[-x-.01,1.32]],.21,0)[0])]),...trig(-.24,.8)],t:[-1.1,1.32],z:[0],s:.86})
+};
+const BYTYPE={med:'hand',large:'table',mini:'mini',minix:'pocket',multi:'multi',propane:'tank',map:'trigger'};
+const BYNAME=[[/spray can/i,'spray'],[/spaceout|maven space/i,'raygun'],[/iwatani/i,'can'],[/WT2301|TS\d|flamecommander/i,'trigger'],[/\bpen\b|x-pen|pencil|micro flame|versatip|vertigo/i,'pen'],[/gun|hurricane|model|maven volt|wulf|vector clash|combat/i,'pistol'],[/newport triple/i,'triple'],[/table|pillar|jumbo|maven ultra|thor|big shot/i,'table']];
+const HUE={Blazer:'#ff8a1f',Newport:'#2fb8ff','Special Blue':'#4a74ff',Maven:'#ff5f7a','Scorch Torch':'#ff7440','Whip-It!':'#8dff8a',Eagle:'#ffe14d',Vector:'#c48bff',Bernzomatic:'#ffd02f',Thicket:'#ff7be0','Techno Torch':'#58ffc9',Zico:'#7fd0ff',Zoocura:'#38e0d0','Wulf Mods':'#b6ff5e',Iwatani:'#ff8a8a',Dremel:'#6fb0ff','Master Appliance':'#ffb66b',Ronson:'#e8d6a0'};
+const shapes={},shapeOf=(ty,b)=>{const n=b&&BYNAME.find(x=>x[0].test(b)),k=n?n[1]:BYTYPE[ty],c=b?(HUE[Object.keys(HUE).find(h=>b.startsWith(h))]||'#a07bff'):'#a07bff';return shapes[k+c]||(shapes[k+c]=Object.assign(SH[k](c),{id:k+c}))};
+const nails={},nailOf=id=>nails[id]||(nails[id]=(NAIL[id]||NAIL.q3)());
+// draw one model: far, middle and near lines get rising brightness; two offset copies give the colour fringe
+function drawModel(x,lines,cx,cy,sc,a,tilt,alpha,o={}){
+  const ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(o.roll||0),sr=Math.sin(o.roll||0),by=new Map;
+  if(lines.pv===undefined){let a=9,b=-9;for(const l of lines)for(const p of l){a=Math.min(a,p[1]);b=Math.max(b,p[1])}lines.pv=(a+b)/2}
+  const pv=o.pivot?lines.pv:0;cy-=pv*sc;
+  for(const l of lines){
+    let c=o.ink||l.c||Q;if(c.startsWith('heat'))c=`hsl(${[54,42,66][c[4]]*(1-(o.g||0))} 100% ${66-14*(o.g||0)}%)`;const sk=l.skin;let b=by.get(c),q=null;if(!b)by.set(c,b=[new Path2D,new Path2D,new Path2D]);
+    const fp=l.f?new Path2D:null;
+    for(const p of l){
+      const X0=p[0]*ca-p[2]*sa,Z=p[0]*sa+p[2]*ca,py=p[1]-pv,X=X0*cr-py*sr,Y0=X0*sr+py*cr,Y=Y0*ct+Z*st,D=Z*ct-Y0*st,k=1/(1+D*.09),v=[cx+X*sc*k,cy-Y*sc*k,D];
+      if(q){const m=(q[2]+v[2])/2,z=b[m>.25?0:m>-.25?1:2];if(!sk){z.moveTo(q[0],q[1]);z.lineTo(v[0],v[1])}fp&&fp.lineTo(v[0],v[1])}else fp&&fp.moveTo(v[0],v[1]);
+      q=v}
+    if(fp){x.globalAlpha=alpha*l.f*(o.ink?.6:sk?1.25:1.7);x.fillStyle=c;x.fill(fp)}
+  }
+  const w=o.w||1,pass=(b,c,lw,k,dx)=>{x.save();x.translate(dx,0);x.strokeStyle=c;x.lineWidth=lw*w;b.forEach((z,i)=>{x.globalAlpha=alpha*k*[.22,.5,1][i];x.stroke(z)});x.restore()};
+  for(const [c,b] of by){
+    if(!o.ink){pass(b,c,4,.13,0);if(!o.plain){pass(b,'#ff4fa8',.7,.34,1.3+(o.gl||0));pass(b,'#4fe9ff',.7,.34,-1.3-(o.gl||0))}}
+    pass(b,c,1.05,.95,0);
+  }
+  x.globalAlpha=1;
+}
+// still previews for the pick lists
+const thumbs={};
+function thumb(id,lines,sc,cy,a){
+  if(thumbs[id])return thumbs[id];
+  const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d');x.scale(2,2);
+  drawModel(x,lines,sc[1],cy,sc[0],a,.3,1,{plain:1,w:.8});return thumbs[id]=c.toDataURL();
+}
+const nailPic=id=>`<img alt="" width="56" height="56" src="${thumb('n'+id,nailOf(id),[19,22],id==='slurper'||id==='boro'||id==='qnail'||id==='ti'||id==='ceramic'||id==='hybrid'?37:39,-.35)}">`;
+const torchPic=(ty,b)=>{const m=shapeOf(ty,b);return `<img alt="" width="56" height="56" src="${thumb('t'+m.id,m.l,[20,33],29,.35)}">`};
+{
+  const cv=$('holo'),x=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
+  let W=0,an=-.5,at=0,fire=0,pt=0,col='#fff',was='',sw=1,swId='';
+  const E={ta:1,nx:96,ny:154,ns:54};
+  // Dragging: each hologram turns in place, sideways for spin and up or down for tilt
+  const D={n:{p:0,v:0,hold:0},t:{p:0,v:0,hold:0}},gb=$('grab');let act=null,lx=0,ly=0,lt=0,held=0;
+  const turn=(k,dx,dy)=>{if(k==='n')an+=dx;else at+=dx;D[k].p=Math.max(-1.1,Math.min(1.1,D[k].p+dy));D[k].hold=2.5};
+  gb.addEventListener('pointerdown',e=>{
+    if(act||e.button)return;const b=gb.getBoundingClientRect();
+    act=S.s==='idle'&&(e.clientX-b.left)/b.width>.55?'t':'n';held=e.pointerId;lx=e.clientX;ly=e.clientY;lt=e.timeStamp;D[act].v=0;
+    try{gb.setPointerCapture(held)}catch{}gb.classList.add('on');
+  });
+  gb.addEventListener('pointermove',e=>{
+    if(!act||e.pointerId!==held)return;const dx=(e.clientX-lx)*.014,dy=(e.clientY-ly)*.01,q=Math.max(8,e.timeStamp-lt)/1e3;
+    turn(act,dx,dy);D[act].v=D[act].v*.5+dx/q*.5;lx=e.clientX;ly=e.clientY;lt=e.timeStamp;
+  });
+  const drop=e=>{if(!act||e.pointerId!==held)return;if(still.matches||e.timeStamp-lt>90)D[act].v=0;D[act].v=Math.max(-9,Math.min(9,D[act].v));act=null;gb.classList.remove('on');if(!mem.turned){mem.turned=1;save();draw()}};
+  gb.addEventListener('pointerup',drop);gb.addEventListener('pointercancel',drop);
+  gb.addEventListener('keydown',e=>{const m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(!m)return;e.preventDefault();turn('n',...m);if(S.s!=='heat')turn('t',...m)});
+  // after letting go it coasts, rests a moment, then levels out and spins by itself again
+  function settle(k,dt){const o=D[k];if(act===k)return false;if(Math.abs(o.v)>.05){if(k==='n')an+=o.v*dt;else at+=o.v*dt;o.v*=Math.exp(-dt*3)}if(o.hold>0){o.hold-=dt;return false}o.p*=Math.exp(-dt*3);return true}
+  const ro=new ResizeObserver(()=>{W=cv.clientWidth;const d=Math.min(2.5,devicePixelRatio||1);cv.width=cv.height=W*d;if(still.matches)frame(pt)});
+  // light cone and pad under each hologram
+  function pad(cx,y,w,h,alpha){
+    x.globalAlpha=alpha;const g=x.createLinearGradient(0,y,0,y-h);g.addColorStop(0,col+'50');g.addColorStop(1,col+'00');
+    x.fillStyle=g;x.beginPath();x.moveTo(cx-w*.5,y);x.lineTo(cx-w,y-h);x.lineTo(cx+w,y-h);x.lineTo(cx+w*.5,y);x.fill();
+    x.strokeStyle=col;x.lineWidth=1;for(const k of [.5,.75,1]){x.globalAlpha=alpha*(1.15-k);x.beginPath();x.ellipse(cx,y,w*k,w*k*.18,0,0,TAU);x.stroke()}
+    x.globalAlpha=1;
+  }
+  function flame(x0,y0,x1,y1,t,a,w0){
+    const L=Math.hypot(x1-x0,y1-y0),j=1+.08*Math.sin(t*47)+.05*Math.sin(t*81);
+    x.save();x.translate(x0,y0);x.rotate(Math.atan2(y1-y0,x1-x0));x.globalAlpha=Math.min(1,a);
+    for(const [len,w,c] of [[1.15,10,'#4f9dff88'],[.88,6.5,'#9fdcff'],[.5,3.4,'#ffffff']]){const v=w*w0;x.fillStyle=c;x.beginPath();x.moveTo(0,-v*.45);x.quadraticCurveTo(L*len*.4,-v*1.25,L*len*j,0);x.quadraticCurveTo(L*len*.4,v*1.25,0,v*.45);x.fill()}
+    x.restore();x.globalAlpha=1;
+  }
+  function frame(ms){
+    const t=ms/1e3,dt=Math.min(.05,Math.max(0,t-pt));pt=t;if(!W)return;
+    if(was!==S.s){was=S.s;col=getComputedStyle(B).getPropertyValue('--ac').trim()}
+    const s=S.s,run=S.left===null,mo=!still.matches,go=mo?Math.min(1,dt*5):1,to=(k,v)=>E[k]+=(v-E[k])*go;
+    const tq=shapeOf(torch(),mem.brand),nid=mem.id+tq.id;
+    if(nid!==swId){swId=nid;sw=mo?0:1}sw=Math.min(1,sw+dt*2.2);           // new pick beams in from the pad
+    fire+=((s==='heat'?1:0)-fire)*go;
+    const fn=settle('n',dt),ft=settle('t',dt);
+    if(mo&&run&&fn)an+=dt*(s==='heat'?1.5:.75);
+    if(s==='heat'){if(act==='t')act=null;D.t.v=D.t.hold=0;D.t.p*=1-go;at+=(Math.round(at/TAU)*TAU-at)*go}else if(mo&&ft)at-=dt*.65;   // the torch turns to face the nail
+    to('ta',s==='idle'||s==='heat'?1:0);to('nx',s==='idle'?94:s==='heat'?92:138);to('ny',(s==='idle'?142:s==='heat'?137:133)-(mem.id==='gavel'?22:0));to('ns',s==='idle'?54:s==='heat'?52:58);
+    const d=cv.width/360,bob=mo?Math.sin(t*1.8)*3:0,bob2=mo?Math.sin(t*1.8+2)*3*(1-fire):0,ink=s==='ready'?col:'';
+    x.setTransform(d,0,0,d,30*d,30*d);x.clearRect(-30,-30,360,360);x.lineJoin='round';
+    const {ta,nx,ns}=E,ny=E.ny+bob,ts=45*tq.s,roll=.5*fire,cr=Math.cos(roll),sr=Math.sin(roll);
+    const mx=tq.t[0]*cr-tq.t[1]*sr,my=tq.t[0]*sr+tq.t[1]*cr;               // nozzle mouth after tilting
+    const tx=216*(1-fire)+(nx+80-mx*ts)*fire,ty=138*(1-fire)+(E.ny-38+my*ts)*fire+bob2;
+    const py=s==='idle'?184:174;pad(nx,py,50,105,.8);if(ta>.02&&fire<.98)pad(216,186,36,100,.8*ta*(1-fire));
+    if(heatGlow>.02&&!ink){const r=ns*1.35,q=x.createRadialGradient(nx,ny-12,0,nx,ny-12,r);q.addColorStop(0,'#ffe9a0');q.addColorStop(.35,'#ff8a2acc');q.addColorStop(1,'#ff4a1a00');x.globalAlpha=heatGlow*.85;x.fillStyle=q;x.fillRect(nx-r,ny-12-r,r*2,r*2);x.globalAlpha=1}
+    const gl=mo?Math.max(0,Math.sin(t*1.7)+Math.sin(t*4.3)-1.75)*9:0;
+    x.save();if(sw<1){x.beginPath();x.rect(-30,205-185*sw,360,300);x.clip()}
+    drawModel(x,nailOf(mem.id),nx,ny,ns,an,.3+D.n.p,1,{ink,gl,pivot:1,g:heatGlow});
+    if(ta>.02){
+      drawModel(x,tq.l,tx,ty,ts,at,.16+D.t.p,ta,{ink,gl,roll});
+      if(fire>.7&&run&&s==='heat'){const n=tq.z.length;tq.z.forEach((z,i)=>{const o=(i-(n-1)/2)*9;flame(tx+mx*ts-1,ty-my*ts+o,nx+ns*.62,ny-14+o*.5,t+i,(fire-.7)*4,(torch()==='large'||torch()==='map'?1.25:tq.s<1&&torch()!=='propane'||torch()==='mini'?.75:1)*(n>1?.75:1))})}
+    }
+    x.restore();
+    if(sw<1){x.globalAlpha=.8;x.fillStyle=col;x.fillRect(30,205-185*sw,240,1.6);x.globalAlpha=1}
+    if(!ink){x.globalCompositeOperation='destination-out';x.fillStyle='#0003';for(let y=20+(mo?t*9%4:0);y<204;y+=4)x.fillRect(-30,y,360,1.2);x.globalCompositeOperation='source-over';
+      if(mo){x.globalAlpha=.12;x.fillStyle=col;x.fillRect(34,40+(t*40%150),232,3);x.globalAlpha=1}}
+  }
+  ro.observe(cv);
+  let s2='';
+  const loop=ms=>{const k=mem.id+torch()+(mem.brand||'')+S.s+heatGlow.toFixed(1)+an.toFixed(2)+at.toFixed(2)+D.n.p.toFixed(2)+D.t.p.toFixed(2);if(!still.matches||s2!==k){s2=k;frame(ms)}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+const boot=d=>{if(d&&d.s)S=d;draw();setInterval(tick,100)};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
