@@ -8,5 +8,6 @@ DAB TIMER APP
 
 Open it once while online. After that it works offline.
 Opening index.html straight from your files runs the timer, but it cannot be installed that way.
-Photo ID needs Claude, so it only appears in the Claude version.
+Talking to Claude, photo ID, Claude's voices and saving across devices
+need Claude, so they only work in the Claude version.
 Your saved times stay on the phone you use.
